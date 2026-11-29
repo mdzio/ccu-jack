@@ -8,22 +8,39 @@ on:
   pull_request:
     branches: [ "master" ]
 
+permissions:
+  contents: read
+
 jobs:
 
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
 
     - name: Set up Go
-      uses: actions/setup-go@v4
+      uses: actions/setup-go@v7
       with:
-        go-version: '1.22.x'
+        go-version-file: go.mod
+
+    - name: Test CCU add-on installation
+      run: sh dist/ccu/update_script_test.sh
+
+    - name: Test Debmatic installer
+      run: sh dist/debmatic/install_ccu_jack_test.sh
 
     - name: Build
       run: |
+        go test .
         cd build
         go run .
+
+    - name: Build Debian packages
+      run: |
+        dist/debmatic/create_ccu_jack_deb.sh
+        version="$(sed -n 's/^[[:space:]]*appVersion = "\([^"]*\)".*/\1/p' build/main.go)"
+        sh dist/debmatic/test_deb_packages.sh "$version"
+        cp dist/debmatic/install_ccu_jack.sh ccu-jack-install-debmatic.sh
 
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
@@ -31,5 +48,8 @@ jobs:
         path: |
           ccu-jack-*.tar.gz
           ccu-jack-*.zip
+          ccu-jack_*.deb
+          ccu-jack-install-debmatic.sh
         name: ccu-jack-${{ github.sha }}
         retention-days: 30
+        if-no-files-found: error
