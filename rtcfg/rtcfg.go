@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/mdzio/go-hmccu/itf"
 	"github.com/mdzio/go-logging"
 )
 
@@ -40,6 +41,9 @@ func (s *Store) Read() error {
 		return fmt.Errorf("Reading of configuration file %s failed: %v", s.FileName, err)
 	}
 	log.Infof("Configuration loaded from file: %s", s.FileName)
+	if err := itf.ValidateCustomInterfaces(s.Config.CCU.CustomInterfaces); err != nil {
+		return fmt.Errorf("Invalid configuration file %s: %v", s.FileName, err)
+	}
 	// configure hostname, if missing
 	if s.Config.Host.Name == "" {
 		name, err := os.Hostname()

@@ -18,6 +18,28 @@ Bezügliche der Anbindung von Fremdgeräten ersetzt der CCU-Jack viele komplizie
 
 Alle Informationen für Anwender (z.B. Installation, Konfiguration) sind im [**Anwenderhandbuch**](https://github.com/mdzio/ccu-jack/wiki) zu finden. Dies sollte vor der Installation gelesen werden!
 
+## Zusätzliche Schnittstellenprozesse
+
+Neben den fest vorgesehenen Schnittstellen (`CCU.Interfaces`) können in der Konfigurationsdatei `ccu-jack.cfg` weitere XML-RPC-Schnittstellenprozesse angebunden werden, z.B. von Add-ons mit eigener Schnittstelle in der `InterfacesList.xml` der CCU:
+
+```json
+"CCU": {
+  "Address": "127.0.0.1",
+  "Interfaces": ["BidCosRF", "HmIPRF", "VirtualDevices"],
+  "CustomInterfaces": [
+    { "Name": "vlx-klf200", "Port": 18766 }
+  ],
+  "InitID": "CCU-Jack"
+}
+```
+
+* `Name`: Name der Schnittstelle wie in der `InterfacesList.xml` (erlaubt: A-Z, a-z, 0-9, `-`, `_`, `.`; keine Namen der fest vorgesehenen Schnittstellen).
+* `Address`: Optional. Hostname oder IP-Adresse (IPv6 in eckigen Klammern); ohne Angabe wird `CCU.Address` verwendet.
+* `Port`: TCP-Port des XML-RPC-Servers der Schnittstelle.
+* `Path`: Optional. HTTP-Pfad des XML-RPC-Endpunkts, z.B. `/RPC2`.
+
+Die Anbindung erfolgt ausschließlich über XML-RPC. Ungültige Einträge verhindern den Start. Änderungen werden nach einem Neustart vom CCU-Jack wirksam.
+
 # Download
 
 Die offiziell herausgegeben Versionen vom CCU-Jack sind rechts unter [Releases](https://github.com/mdzio/ccu-jack/releases) zu finden.

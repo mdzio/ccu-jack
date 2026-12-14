@@ -149,6 +149,9 @@ func message() {
 		cfg.Certificates.ServerCertFile, cfg.Certificates.ServerKeyFile)
 	log.Info("  CCU address: ", cfg.CCU.Address)
 	log.Info("  Interfaces: ", cfg.CCU.Interfaces.String())
+	for _, ci := range cfg.CCU.CustomInterfaces {
+		log.Infof("  Custom interface: %s (%s)", ci.Name, ci.Endpoint(cfg.CCU.Address))
+	}
 	log.Info("  Init ID: ", cfg.CCU.InitID)
 	log.Info("  Virtual devices: ", cfg.VirtualDevices.Enable)
 }
@@ -438,6 +441,7 @@ func runApp() error {
 	intercon = &itf.Interconnector{
 		CCUAddr:          cfg.CCU.Address,
 		Types:            cfg.CCU.Interfaces,
+		CustomInterfaces: cfg.CCU.CustomInterfaces,
 		UseInternalPorts: useInternalPorts,
 		IDPrefix:         cfg.CCU.InitID + "-",
 		LogicLayer:       mqttReceiver,
