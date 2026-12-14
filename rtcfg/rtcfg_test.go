@@ -30,6 +30,7 @@ func TestStore(t *testing.T) {
 	s.Update(func(r *Config) error {
 		r.Logging.Level = logging.WarningLevel
 		r.CCU.Interfaces = []itf.Type{itf.BidCosRF}
+		r.CCU.CustomInterfaces = []itf.CustomInterface{{Name: "vlx-klf200", Port: 18766}}
 		sub := &User{Identifier: "abc"}
 		sub.SetPassword("test")
 		sub.AddPermission(&Permission{
@@ -59,6 +60,9 @@ func TestStore(t *testing.T) {
 		if len(r.CCU.Interfaces) != 1 || r.CCU.Interfaces[0] != itf.BidCosRF {
 			return errors.New("Unexpected interfaces")
 		}
+		if len(r.CCU.CustomInterfaces) != 1 || r.CCU.CustomInterfaces[0] != (itf.CustomInterface{Name: "vlx-klf200", Port: 18766}) {
+			return errors.New("Unexpected custom interfaces")
+		}
 		if len(r.Users) != 1 || r.Users["abc"].Identifier != "abc" {
 			return errors.New("Unexpected subjects")
 		}
@@ -70,6 +74,19 @@ func TestStore(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestStoreRejectsInvalidCustomInterface(t *testing.T) {
+	defer func() { os.Remove(tmpFile) }()
+	err := os.WriteFile(tmpFile, []byte(`{"CCU":{"Address":"127.0.0.1","Interfaces":["HmIPRF"],`+
+		`"CustomInterfaces":[{"Name":"HmIP-RF","Port":18766}]}}`), 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Store{FileName: tmpFile}
+	if err := s.Read(); err == nil {
+		t.Fatal("invalid custom interface accepted")
 	}
 }
 
