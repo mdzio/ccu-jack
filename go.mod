@@ -7,7 +7,7 @@ require (
 	github.com/mdzio/go-hmccu v1.6.0
 	github.com/mdzio/go-lib v0.3.0
 	github.com/mdzio/go-logging v1.0.0
-	github.com/mdzio/go-mqtt v1.0.11
+	github.com/mdzio/go-mqtt v1.0.12-0.20261228194334-f95febed2238
 	github.com/mdzio/go-veap v0.5.1
 	golang.org/x/crypto v0.55.0
 )
@@ -18,5 +18,3 @@ require (
 	golang.org/x/net v0.58.0 // indirect
 	golang.org/x/text v0.41.0 // indirect
 )
-
-replace github.com/mdzio/go-mqtt => C:/Software-Projekte/go-mqtt
