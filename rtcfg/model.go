@@ -75,7 +75,10 @@ func (c *Config) AddUser(u *User) {
 type CCU struct {
 	Address    string
 	Interfaces itf.Types
-	InitID     string
+	// additional interface processes (e.g. add-ons with an own XML-RPC
+	// interface), which are not covered by Interfaces
+	CustomInterfaces []itf.CustomInterface `json:",omitempty"`
+	InitID           string
 }
 
 // Host configuration

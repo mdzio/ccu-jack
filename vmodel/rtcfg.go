@@ -2,6 +2,7 @@ package vmodel
 
 import (
 	"fmt"
+	"math"
 	"sync"
 	"time"
 
@@ -102,6 +103,32 @@ func updateConfig(cfg *rtcfg.Config, v interface{}) error {
 			ts = append(ts, t)
 		}
 		cfg.CCU.Interfaces = ts
+
+		// custom interfaces (unchanged, if not present)
+		ccu := c.Key("CCU").Map()
+		if ccu.Has("CustomInterfaces") {
+			cis := make([]itf.CustomInterface, 0)
+			for _, ciq := range ccu.Key("CustomInterfaces").Slice() {
+				ci := ciq.Map()
+				port := ci.Key("Port").Float64()
+				if q.Err() == nil && (port != math.Trunc(port) || port < 0 || port > 65535) {
+					return fmt.Errorf("Custom interface port must be an integer in range 1-65535: %v", port)
+				}
+				cis = append(cis, itf.CustomInterface{
+					Name:    ci.Key("Name").String(),
+					Address: ci.TryKey("Address").String(),
+					Port:    int(port),
+					Path:    ci.TryKey("Path").String(),
+				})
+			}
+			if q.Err() != nil {
+				return q.Err()
+			}
+			if err := itf.ValidateCustomInterfaces(cis); err != nil {
+				return err
+			}
+			cfg.CCU.CustomInterfaces = cis
+		}
 	}
 
 	// Users property present?
